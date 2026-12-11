@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Qiling Storefront — Self-Hosted License Checkout</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0b0f17; color: #e5edf8; display: grid; place-items: center; min-height: 100vh; padding: 24px; }
+    main { width: min(680px, 100%); background: #121826; border: 1px solid #243049; border-radius: 14px; padding: 28px; }
+    h1 { margin: 0 0 8px; font-size: 1.5rem; }
+    .muted { color: #94a3b8; font-size: .92rem; }
+    select, button { font: inherit; padding: 10px 14px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; }
+    button.primary { background: #2563eb; border-color: #2563eb; cursor: pointer; font-weight: 600; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .panel { margin-top: 20px; padding: 16px; border-radius: 10px; background: #0f172a; border: 1px solid #1e293b; }
+    code { background: #1e293b; padding: 4px 8px; border-radius: 6px; font-size: 1rem; color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Qiling Storefront</h1>
+    <p class="muted">Self-hosted software license storefront with idempotent checkout, SameSite=Lax order cookie, localStorage persistence, auto-poll, and one-time key reveal.</p>
+    <div class="row">
+      <select id="offer"></select>
+      <button id="checkout" class="primary">Create Order</button>
+    </div>
+    <section id="order-panel" class="panel" hidden>
+      <div>Order: <code id="order-id"></code></div>
+      <div class="muted" id="order-status" style="margin-top:8px;"></div>
+      <div class="row">
+        <button id="sandbox-pay" class="primary" hidden>Simulate Sandbox Payment</button>
+        <button id="refresh">Refresh Status</button>
+        <button id="reveal" disabled>Reveal License Key (One-Time)</button>
+      </div>
+      <div id="delivery-box" class="panel" hidden>
+        <div>License Key: <code id="license-key"></code></div>
+        <div class="row"><button id="ack">Confirm Saved &amp; Purge Plaintext</button></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    "use strict";
+    const els = {
+      offer: document.getElementById("offer"),
+      checkout: document.getElementById("checkout"),
+      orderPanel: document.getElementById("order-panel"),
+      orderId: document.getElementById("order-id"),
+      orderStatus: document.getElementById("order-status"),
+      sandboxPay: document.getElementById("sandbox-pay"),
+      refresh: document.getElementById("refresh"),
+      reveal: document.getElementById("reveal"),
+      deliveryBox: document.getElementById("delivery-box"),
+      licenseKey: document.getElementById("license-key"),
+      ack: document.getElementById("ack")
+    };
+    const state = { orderId: localStorage.getItem("qiling.order.id"), revealId: null, pollTimer: null, polls: 0 };
+    async function api(url, opts = {}) {
+      const r = await fetch(url, { credentials: "same-origin", cache: "no-store", ...opts, headers: { ...(opts.body ? { "Content-Type": "application/json" } : {}), ...(opts.headers || {}) } });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.code || `HTTP ${r.status}`);
+      return data;
+    }
+    function stopPoll() { if (state.pollTimer) { clearTimeout(state.pollTimer); state.pollTimer = null; } }
+    function schedulePoll(status) {
+      stopPoll();
+      if (status !== "waiting_payment" || !state.orderId || state.polls >= 45) return;
+      state.pollTimer = setTimeout(() => { state.polls++; refreshOrder(true); }, 4000);
+    }
+    function renderOrder(order) {
+      els.orderPanel.hidden = false;
+      els.orderId.textContent = order.order_id;
+      els.orderStatus.textContent = `Status: ${order.status} | Amount: ${(order.amount_minor / 100).toFixed(2)} ${order.currency}`;
+      els.sandboxPay.hidden = order.status !== "waiting_payment";
+      els.reveal.disabled = order.status !== "delivered";
+      schedulePoll(order.status);
+    }
+    async function refreshOrder(auto = false) {
+      if (!state.orderId) return;
+      if (!auto) state.polls = 0;
+      const res = await api(`/api/orders/${encodeURIComponent(state.orderId)}`);
+      renderOrder(res.order);
+    }
+    els.checkout.onclick = async () => {
+      const res = await api("/api/checkout", { method: "POST", body: JSON.stringify({ offer_id: els.offer.value, idempotency_key: "web_" + crypto.randomUUID().replaceAll("-", "") }) });
+      state.orderId = res.order.order_id;
+      localStorage.setItem("qiling.order.id", state.orderId);
+      renderOrder(res.order);
+    };
+    els.sandboxPay.onclick = async () => {
+      const res = await api(`/api/orders/${encodeURIComponent(state.orderId)}/sandbox-pay`, { method: "POST" });
+      renderOrder(res.order);
+    };
+    els.refresh.onclick = () => refreshOrder(false);
+    els.reveal.onclick = async () => {
+      const res = await api(`/api/orders/${encodeURIComponent(state.orderId)}/delivery`);
+      state.revealId = res.delivery.reveal_id;
+      els.licenseKey.textContent = res.delivery.activation_code;
+      els.deliveryBox.hidden = false;
+      els.reveal.disabled = true;
+    };
+    els.ack.onclick = async () => {
+      await api(`/api/orders/${encodeURIComponent(state.orderId)}/delivery/acknowledge`, { method: "POST", body: JSON.stringify({ reveal_id: state.revealId }) });
+      els.licenseKey.textContent = "[purged]";
+      els.ack.disabled = true;
+    };
+    (async () => {
+      const cat = await api("/api/catalog");
+      for (const o of cat.offers) {
+        const opt = document.createElement("option");
+        opt.value = o.offer_id;
+        opt.textContent = `${o.display_name} — $${(o.amount_minor / 100).toFixed(2)} ${o.currency}`;
+        els.offer.append(opt);
+      }
+      if (state.orderId) { try { await refreshOrder(false); } catch { localStorage.removeItem("qiling.order.id"); } }
+    })();
+  </script>
+</body>
+</html>

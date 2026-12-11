@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build backend
+        run: dotnet build backend/QilingStorefront.Server/QilingStorefront.Server.csproj -c Release --nologo
+      - name: Smoke test checkout & one-time delivery
+        run: |
+          dotnet backend/QilingStorefront.Server/bin/Release/net8.0/QilingStorefront.Server.dll &
+          PID=$!
+          trap "kill $PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8090/healthz && break
+            sleep 0.5
+          done
+          python3 - <<'PY'
+          import http.cookiejar, json, urllib.request, urllib.error
+          cj = http.cookiejar.CookieJar()
+          op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+          def call(m, u, b=None):
+              req = urllib.request.Request(u, data=json.dumps(b).encode() if b else None,
+                                           headers={"Content-Type":"application/json"} if b else {}, method=m)
+              try:
+                  with op.open(req, timeout=5) as r: return r.status, dict(r.headers), json.loads(r.read())
+              except urllib.error.HTTPError as e: return e.code, dict(e.headers), json.loads(e.read())
+          st, hdrs, co = call("POST", "http://127.0.0.1:8090/api/checkout", {"offer_id":"starter_monthly","idempotency_key":"ci_idem_0001"})
+          assert st == 200 and "samesite=lax" in hdrs.get("Set-Cookie","").lower()
+          oid = co["order"]["order_id"]
+          st, _, paid = call("POST", f"http://127.0.0.1:8090/api/orders/{oid}/sandbox-pay")
+          assert st == 200 and paid["order"]["status"] == "delivered"
+          st, _, d1 = call("GET", f"http://127.0.0.1:8090/api/orders/{oid}/delivery")
+          assert st == 200 and d1["delivery"]["activation_code"].startswith("QL-")
+          st2, _, _ = call("GET", f"http://127.0.0.1:8090/api/orders/{oid}/delivery")
+          assert st2 == 410
+          st3, _, ack = call("POST", f"http://127.0.0.1:8090/api/orders/{oid}/delivery/acknowledge", {"reveal_id": d1["delivery"]["reveal_id"]})
+          assert st3 == 200 and ack["acknowledged"] is True
+          print("storefront-ci-e2e: PASS")
+          PY
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

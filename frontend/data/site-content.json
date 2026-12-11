@@ -1,0 +1,210 @@
+{
+  "site": {
+    "name": "Qiling Storefront",
+    "productFullName": "Qiling Storefront 桌面工作台",
+    "tagline": "为专注协作而生的桌面工作台",
+    "heroLede": "把项目、文件与团队沟通收进一个快速、稳定的桌面客户端。",
+    "description": "Qiling Storefront 是一个面向团队的桌面工作台：统一的项目工作区、原生级本地体验、端到端加密同步与可扩展插件生态。",
+    "version": "2.4.0",
+    "platforms": ["Windows", "macOS", "Linux"]
+  },
+  "links": {
+    "downloadUrl": "/download",
+    "docsPdfUrl": "",
+    "promoVideoUrl": "",
+    "telegramUrl": "",
+    "helpUrl": "#",
+    "contactEmail": ""
+  },
+  "capabilities": [
+    {
+      "id": "workspace",
+      "icon": "workspace",
+      "title": "统一工作区",
+      "summary": "项目、文件与工具集中在一处，减少来回切换的成本。",
+      "purpose": "聚合",
+      "points": [
+        "多项目并行，标签与分屏自由组织",
+        "全局命令面板，一处搜索所有内容与操作",
+        "跨设备同步工作区布局与偏好"
+      ]
+    },
+    {
+      "id": "performance",
+      "icon": "bolt",
+      "title": "原生级性能",
+      "summary": "毫秒级响应，冷启动更快，长时间运行也保持轻盈。",
+      "purpose": "速度",
+      "points": [
+        "原生渲染管线，界面滚动与切换无卡顿",
+        "冷启动较上一代提升约 40%",
+        "空闲内存占用控制在同类产品的一半以内"
+      ]
+    },
+    {
+      "id": "extensibility",
+      "icon": "plugin",
+      "title": "可扩展生态",
+      "summary": "开放的插件与 API，让团队按自己的流程去拓展客户端。",
+      "purpose": "开放",
+      "points": [
+        "插件市场（Beta），一键安装扩展",
+        "稳定的公开 API 与命令行工具",
+        "支持私有插件源，适配企业内部工具链"
+      ]
+    },
+    {
+      "id": "security",
+      "icon": "shield",
+      "title": "安全与隐私",
+      "summary": "数据默认留在本地，端到端加密同步，权限清晰可控。",
+      "purpose": "可信",
+      "points": [
+        "工作区支持端到端加密同步",
+        "细粒度权限管理，最小授权原则",
+        "关键操作可审计，行为可追溯"
+      ]
+    }
+  ],
+  "releaseNotes": [
+    {
+      "id": "eol-legacy-2026-08",
+      "title": "关于 v2.1 及更早版本停止维护的公告",
+      "date": "2026-07-25",
+      "tags": ["重要"],
+      "pinned": true,
+      "summary": "v2.1 及更早版本将于 2026 年 8 月 31 日停止维护，请提前升级至 2.4 以继续接收安全更新与同步服务。",
+      "body": "为集中资源打磨新版本，我们将于 2026 年 8 月 31 日起停止对 v2.1 及更早版本的维护。\n\n停止维护后，这些版本将不再获得：\n\n- 安全更新与漏洞修复\n- 工作区云同步服务\n- 官方技术支持\n\n建议在期限前升级到最新的 v2.4。升级过程会自动迁移本地工作区与偏好设置，无需手动导出。"
+    },
+    {
+      "id": "v2-4-0",
+      "title": "v2.4.0：全新命令面板与更快的全局搜索",
+      "date": "2026-07-20",
+      "tags": ["功能", "修复"],
+      "version": "2.4.0",
+      "summary": "引入全局命令面板，一处搜索项目、文件与操作；搜索索引重构，大型工作区检索延迟降低约 60%。",
+      "body": "本次更新的重点是命令面板——按下快捷键即可在任意界面唤起，模糊搜索项目、文件与操作，并直接执行。\n\n主要更新：\n\n- 新增全局命令面板，支持模糊搜索与快捷执行\n- 搜索索引重构，大型工作区检索延迟降低约 60%\n- 优化多标签切换时的内存回收\n\n问题修复：\n\n- 修复部分快捷键在中文输入法下失效的问题\n- 修复深色主题下个别图标对比度不足的问题"
+    },
+    {
+      "id": "v2-3-2",
+      "title": "v2.3.2：启动与内存优化",
+      "date": "2026-06-28",
+      "tags": ["修复"],
+      "version": "2.3.2",
+      "summary": "冷启动速度提升约 40%，降低后台内存占用；修复多显示器下窗口位置错乱的问题。",
+      "body": "这是一个以稳定性与性能为主的维护版本。\n\n- 冷启动速度提升约 40%\n- 降低后台空闲时的内存占用\n- 修复多显示器环境下窗口位置错乱的问题\n- 修复极少数情况下自动更新卡在校验阶段的问题"
+    },
+    {
+      "id": "v2-3-0",
+      "title": "v2.3.0：插件市场上线（Beta）",
+      "date": "2026-06-10",
+      "tags": ["功能"],
+      "version": "2.3.0",
+      "summary": "内置插件市场，可一键安装与更新扩展；开放公开 API 与命令行工具。",
+      "body": "我们上线了插件市场（Beta），让你按照自己的流程扩展客户端。\n\n- 内置插件市场，一键安装、更新与管理扩展\n- 开放稳定的公开 API 与命令行工具\n- 插件在沙箱中运行，权限按需申请\n\nBeta 阶段的插件接口可能仍会调整，正式版会提供迁移指引。"
+    },
+    {
+      "id": "v2-2-0",
+      "title": "v2.2.0：工作区同步与端到端加密",
+      "date": "2026-05-02",
+      "tags": ["功能", "重要"],
+      "version": "2.2.0",
+      "summary": "支持跨设备同步工作区布局与偏好，同步内容默认启用端到端加密。",
+      "body": "v2.2.0 起支持跨设备同步。\n\n- 跨设备同步工作区布局、标签与偏好\n- 同步内容默认启用端到端加密，密钥仅保存在你的设备\n- 可在设置中随时关闭同步或撤销设备授权\n\n端到端加密意味着我们无法读取你的同步内容，请妥善保管账户与恢复密钥。"
+    }
+  ],
+  "currentRelease": {
+    "version": "2.4.0",
+    "date": "2026-07-20",
+    "channel": "稳定版",
+    "notesId": "v2-4-0",
+    "builds": [
+      {
+        "os": "Windows",
+        "icon": "windows",
+        "arch": "x64",
+        "requirement": "Windows 10 / 11（64 位 · x64）",
+        "file": "Qiling Storefront-2.4.0-win-x64.exe",
+        "size": "86.4 MB",
+        "sha256": "a1b2c3d4e5f60718293a4b5c6d7e8f900f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "url": "#"
+      },
+      {
+        "os": "macOS",
+        "icon": "apple",
+        "arch": "universal",
+        "requirement": "macOS 12 及以上（Apple Silicon / Intel）",
+        "file": "Qiling Storefront-2.4.0-universal.dmg",
+        "size": "94.1 MB",
+        "sha256": "293a4b5c6d7e8f900f1e2d3c4b5a69788796a5b4c3d2e1f0a1b2c3d4e5f60718",
+        "url": "#"
+      },
+      {
+        "os": "Linux",
+        "icon": "linux",
+        "arch": "x86_64",
+        "requirement": "主流发行版 · AppImage / deb",
+        "file": "Qiling Storefront-2.4.0-x86_64.AppImage",
+        "size": "90.2 MB",
+        "sha256": "0f1e2d3c4b5a69788796a5b4c3d2e1f0a1b2c3d4e5f60718293a4b5c6d7e8f90",
+        "url": "#"
+      }
+    ]
+  },
+  "pastReleases": [
+    {
+      "version": "2.3.2",
+      "date": "2026-06-28",
+      "channel": "稳定版",
+      "notesId": "v2-3-2",
+      "builds": [
+        {
+          "os": "Windows",
+          "icon": "windows",
+          "arch": "x64",
+          "requirement": "Windows 10 / 11（64 位 · x64）",
+          "file": "Qiling Storefront-2.3.2-win-x64.exe",
+          "size": "85.9 MB",
+          "sha256": "112233445566778899aabbccddeeff000123456789abcdeffedcba9876543210",
+          "url": "#"
+        }
+      ]
+    },
+    {
+      "version": "2.3.0",
+      "date": "2026-06-10",
+      "channel": "稳定版",
+      "notesId": "v2-3-0",
+      "builds": [
+        {
+          "os": "Windows",
+          "icon": "windows",
+          "arch": "x64",
+          "requirement": "Windows 10 / 11（64 位 · x64）",
+          "file": "Qiling Storefront-2.3.0-win-x64.exe",
+          "size": "85.2 MB",
+          "sha256": "99aabbccddeeff000123456789abcdeffedcba98765432101122334455667788",
+          "url": "#"
+        }
+      ]
+    },
+    {
+      "version": "2.2.0",
+      "date": "2026-05-02",
+      "channel": "稳定版",
+      "notesId": "v2-2-0",
+      "builds": [
+        {
+          "os": "Windows",
+          "icon": "windows",
+          "arch": "x64",
+          "requirement": "Windows 10 / 11（64 位 · x64）",
+          "file": "Qiling Storefront-2.2.0-win-x64.exe",
+          "size": "83.7 MB",
+          "sha256": "0123456789abcdeffedcba98765432100a1b2c3d4e5f60718293a4b5c6d7e8f9",
+          "url": "#"
+        }
+      ]
+    }
+  ]
+}
